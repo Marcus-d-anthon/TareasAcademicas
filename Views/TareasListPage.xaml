@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TareasAcademicas.ViewModels"
+             xmlns:models="clr-namespace:TareasAcademicas.Models"
+             x:Class="TareasAcademicas.Views.TareasListPage"
+             x:DataType="vm:TareasListViewModel"
+             Title="{Binding Title}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Nueva" Command="{Binding NuevaTareaCommand}" />
+        <ToolbarItem Text="Exportar" Command="{Binding ExportarCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Panel superior -->
+        <Border Grid.Row="0"
+                Margin="12,8"
+                Padding="12,10"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 12">
+            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+
+                <!-- Contadores -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Border Grid.Column="0"
+                            Padding="10,8"
+                            StrokeShape="RoundRectangle 10"
+                            Stroke="{StaticResource Warning}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="⏳ Pendientes"
+                                   FontSize="11"
+                                   Opacity="0.7"
+                                   HorizontalOptions="Center" />
+                            <Label Text="{Binding TotalPendientes}"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   TextColor="{StaticResource Warning}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1"
+                            Padding="10,8"
+                            StrokeShape="RoundRectangle 10"
+                            Stroke="{StaticResource Success}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="✅ Completadas"
+                                   FontSize="11"
+                                   Opacity="0.7"
+                                   HorizontalOptions="Center" />
+                            <Label Text="{Binding TotalCompletadas}"
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   TextColor="{StaticResource Success}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Barra de progreso -->
+                <VerticalStackLayout Grid.Row="1" Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Progreso general"
+                               FontSize="12"
+                               Opacity="0.7"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{Binding ProgresoTexto}"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#C9A84C"
+                               VerticalOptions="Center" />
+                    </Grid>
+                    <ProgressBar Progress="{Binding ProgresoGeneral}"
+                                 ProgressColor="#C9A84C"
+                                 HeightRequest="10"
+                                 Margin="0,2" />
+                </VerticalStackLayout>
+
+                <!-- Filtro -->
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                    <Label Text="Solo pendientes"
+                           VerticalOptions="Center"
+                           FontSize="14" />
+                    <Switch Grid.Column="1"
+                            IsToggled="{Binding MostrarSoloPendientes, Mode=TwoWay}" />
+                </Grid>
+
+            </Grid>
+        </Border>
+
+        <!-- Lista -->
+        <RefreshView Grid.Row="1"
+                     Command="{Binding LoadCommand}"
+                     IsRefreshing="{Binding IsBusy}">
+            <CollectionView ItemsSource="{Binding Items}"
+                            SelectionMode="None"
+                            Margin="12,0">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center"
+                                         VerticalOptions="Center"
+                                         Spacing="8"
+                                         Padding="40">
+                        <Label Text="📚" FontSize="48" HorizontalOptions="Center" />
+                        <Label Text="No hay tareas registradas"
+                               FontSize="16"
+                               HorizontalOptions="Center" />
+                        <Label Text="Pulsa 'Nueva' para agregar una"
+                               FontSize="13"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Tarea">
+                        <VerticalStackLayout Spacing="0">
+
+                            <!-- Header de sección -->
+                            <Border Margin="0,8,0,2"
+                                    Padding="10,5"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Background="#1A1A2E"
+                                    IsVisible="{Binding EsPrimeroDeSeccion}">
+                                <Label Text="{Binding Seccion}"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#C9A84C" />
+                            </Border>
+
+                            <SwipeView Margin="0,2">
+                                <SwipeView.RightItems>
+                                    <SwipeItems Mode="Reveal">
+                                        <SwipeItem Text="Eliminar"
+                                                   BackgroundColor="{StaticResource Danger}"
+                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EliminarCommand}"
+                                                   CommandParameter="{Binding}" />
+                                    </SwipeItems>
+                                </SwipeView.RightItems>
+
+                                <SwipeView.LeftItems>
+                                    <SwipeItems Mode="Reveal">
+                                        <SwipeItem Text="Detalle"
+                                                   BackgroundColor="{StaticResource Primary}"
+                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AbrirDetalleCommand}"
+                                                   CommandParameter="{Binding}" />
+                                    </SwipeItems>
+                                </SwipeView.LeftItems>
+
+                                <Border Padding="12"
+                                        StrokeThickness="1.5"
+                                        StrokeShape="RoundRectangle 14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AbrirDetalleCommand}"
+                                            CommandParameter="{Binding}" />
+                                    </Border.GestureRecognizers>
+
+                                    <Grid ColumnDefinitions="6,*,Auto"
+                                          RowDefinitions="Auto,Auto,Auto"
+                                          ColumnSpacing="10"
+                                          RowSpacing="4">
+
+                                        <!-- Barra lateral color proximidad -->
+                                        <Border Grid.Row="0" Grid.RowSpan="3"
+                                                Grid.Column="0"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 4"
+                                                Background="{Binding ColorProximidad}"
+                                                WidthRequest="6" />
+
+                                        <!-- Título -->
+                                        <Label Grid.Row="0" Grid.Column="1"
+                                               Text="{Binding Titulo}"
+                                               FontAttributes="Bold"
+                                               FontFamily="OpenSansSemibold"
+                                               FontSize="15"
+                                               LineBreakMode="TailTruncation"
+                                               MaxLines="1">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                             Binding="{Binding Completada}"
+                                                             Value="True">
+                                                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                    <Setter Property="Opacity" Value="0.4" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+
+                                        <!-- Fecha entrega -->
+                                        <Label Grid.Row="1" Grid.Column="1"
+                                               Text="{Binding FechaEntregaFormateada, StringFormat='📅 Entrega: {0}'}"
+                                               FontSize="12"
+                                               Opacity="0.7" />
+
+                                        <!-- Fecha creación -->
+                                        <Label Grid.Row="2" Grid.Column="1"
+                                               Text="{Binding FechaCreacionFormateada, StringFormat='🕐 Creada: {0}'}"
+                                               FontSize="11"
+                                               Opacity="0.5" />
+
+                                        <!-- Badge estado -->
+                                        <Border Grid.Row="0" Grid.RowSpan="3"
+                                                Grid.Column="2"
+                                                Padding="8,4"
+                                                StrokeShape="RoundRectangle 8"
+                                                VerticalOptions="Center">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleCompletadaCommand}"
+                                                    CommandParameter="{Binding}" />
+                                            </Border.GestureRecognizers>
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border"
+                                                             Binding="{Binding Completada}"
+                                                             Value="True">
+                                                    <Setter Property="Background" Value="{AppThemeBinding Light=#E8F5E9, Dark=#1B5E20}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource Success}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border"
+                                                             Binding="{Binding Completada}"
+                                                             Value="False">
+                                                    <Setter Property="Background" Value="{AppThemeBinding Light=#F3E5FF, Dark=#2D0050}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text="{Binding EstadoTexto}"
+                                                   FontSize="11"
+                                                   HorizontalOptions="Center" />
+                                        </Border>
+
+                                    </Grid>
+                                </Border>
+                            </SwipeView>
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+    </Grid>
+</ContentPage>

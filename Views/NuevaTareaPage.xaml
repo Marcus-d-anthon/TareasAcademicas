@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:vm="clr-namespace:TareasAcademicas.ViewModels"
+             x:Class="TareasAcademicas.Views.NuevaTareaPage"
+             x:DataType="vm:NuevaTareaViewModel"
+             Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <!-- Encabezado -->
+            <Border Padding="16"
+                    StrokeShape="RoundRectangle 14"
+                    StrokeThickness="1.5"
+                    Stroke="#7B2FBE">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="📝 Nueva Tarea"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           FontFamily="OpenSansSemibold"
+                           TextColor="#C9A84C" />
+                    <Label Text="Completa los campos para registrar tu tarea académica."
+                           FontSize="12"
+                           Opacity="0.6" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Título -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="✏️ Título *"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       Opacity="0.8" />
+                <Border StrokeShape="RoundRectangle 10"
+                        StrokeThickness="1.5"
+                        Stroke="#7B2FBE"
+                        Padding="4">
+                    <Entry Placeholder="Ej: Tarea de Algoritmos"
+                           Text="{Binding Titulo, Mode=TwoWay}"
+                           FontSize="15"
+                           Margin="8,4" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Descripción -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="📄 Descripción"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       Opacity="0.8" />
+                <Border StrokeShape="RoundRectangle 10"
+                        StrokeThickness="1.5"
+                        Padding="4">
+                    <Editor Placeholder="Detalla los requisitos de la tarea..."
+                            Text="{Binding Descripcion, Mode=TwoWay}"
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="100"
+                            FontSize="14"
+                            Margin="8,4" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Fecha de entrega -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="📅 Fecha de entrega"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       Opacity="0.8" />
+                <Border StrokeShape="RoundRectangle 10"
+                        StrokeThickness="1.5"
+                        Stroke="#7B2FBE"
+                        Padding="10,6">
+                    <DatePicker Date="{Binding FechaEntrega, Mode=TwoWay}"
+                        Format="dddd, dd MMMM yyyy"
+                        MinimumDate="{x:Static sys:DateTime.Today}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Margin="0,4" />
+
+            <!-- Botones -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
+                <Button Grid.Column="0"
+                        Text="✕ Cancelar"
+                        Command="{Binding CancelarCommand}"
+                        BackgroundColor="#3D3D3D"
+                        TextColor="White"
+                        CornerRadius="12" />
+                <Button Grid.Column="1"
+                        Text="✅ Guardar"
+                        Command="{Binding GuardarCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        BackgroundColor="#7B2FBE"
+                        TextColor="#C9A84C"
+                        FontAttributes="Bold"
+                        CornerRadius="12" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="TareasAcademicas.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:TareasAcademicas.Views"
+    FlyoutBehavior="Disabled"
+    Title="Tareas Académicas">
+
+    <ShellContent
+        Route="TareasListPage"
+        Title="Mis Tareas"
+        ContentTemplate="{DataTemplate views:TareasListPage}" />
+
+</Shell>

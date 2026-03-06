@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TareasAcademicas.ViewModels"
+             x:Class="TareasAcademicas.Views.TareaDetallePage"
+             x:DataType="vm:TareaDetalleViewModel"
+             Title="{Binding Title}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Eliminar"
+                     Command="{Binding EliminarCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Label Text="📋 Detalle de la tarea"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   Margin="0,0,0,8" />
+            
+            <!-- Badge de estado -->
+            <Border Padding="12,10" StrokeShape="RoundRectangle 10" StrokeThickness="1.5">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border"
+                     Binding="{Binding Tarea.Completada}"
+                     Value="True">
+                        <Setter Property="Background" Value="{AppThemeBinding Light=#E8F5E9, Dark=#1B5E20}" />
+                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border"
+                     Binding="{Binding Tarea.Completada}"
+                     Value="False">
+                        <Setter Property="Background" Value="{AppThemeBinding Light=#FFF3E0, Dark=#4E2000}" />
+                        <Setter Property="Stroke" Value="{StaticResource Warning}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+                    <Label Grid.Row="0" Grid.Column="0"
+               Text="Estado actual"
+               FontSize="11"
+               Opacity="0.6" />
+                    <Label Grid.Row="1" Grid.Column="0"
+               Text="{Binding Tarea.EstadoTexto}"
+               FontAttributes="Bold"
+               FontSize="16"
+               VerticalOptions="Center" />
+                    <Button Grid.Row="0" Grid.RowSpan="2"
+                Grid.Column="1"
+                Text="Cambiar"
+                Command="{Binding ToggleCompletadaCommand}"
+                FontSize="12"
+                Padding="12,6"
+                CornerRadius="8"
+                BackgroundColor="{StaticResource Primary}"
+                TextColor="White"
+                VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- ID -->
+            <Grid ColumnDefinitions="Auto,*">
+                <Label Text="ID:" FontAttributes="Bold"
+                       Margin="0,0,8,0" VerticalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{Binding Tarea.Id}"
+                       Opacity="0.7"
+                       VerticalOptions="Center" />
+            </Grid>
+
+            <Label Text="Título *" FontSize="13" Opacity="0.7" />
+            <Border Stroke="#E0E0E0" StrokeShape="RoundRectangle 10" Padding="2">
+                <Entry Text="{Binding Tarea.Titulo, Mode=TwoWay}"
+                       Margin="8,4" />
+            </Border>
+
+            <Label Text="Descripción" FontSize="13" Opacity="0.7" />
+            <Border Stroke="#E0E0E0" StrokeShape="RoundRectangle 10" Padding="2">
+                <Editor Text="{Binding Tarea.Descripcion, Mode=TwoWay}"
+                        AutoSize="TextChanges"
+                        MinimumHeightRequest="80"
+                        Margin="8,4" />
+            </Border>
+
+            <Label Text="Fecha de entrega" FontSize="13" Opacity="0.7" />
+            <Border Stroke="#E0E0E0" StrokeShape="RoundRectangle 10" Padding="10,4">
+                <DatePicker Date="{Binding Tarea.FechaEntrega, Mode=TwoWay}"
+                            Format="yyyy-MM-dd" />
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#4CAF50" />
+
+            <Button Text="💾 Guardar cambios"
+                    Command="{Binding GuardarCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    BackgroundColor="#4CAF50"
+                    TextColor="White"
+                    CornerRadius="10"
+                    Margin="0,8,0,0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
